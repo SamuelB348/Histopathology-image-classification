@@ -6,7 +6,7 @@ classification and attention-based multiple instance learning (MIL).
 
 This was our second challenge for the *Artificial Neural Networks and Deep Learning* course at
 Politecnico di Milano (December 2025). The code was first written as a single notebook, then
-reorganized into this repository.
+reorganized into this repository. Some methods, like self-supervised learning, were tested by another teammate and I couldn't retrieve the code so they don't appear in that repo.
 
 ![Slide and mask before and after preprocessing](images/preprocessing.png)
 
@@ -123,20 +123,6 @@ tests/                run on synthetic slides, without the dataset or a GPU
 
 Run the tests with `pip install -e ".[dev]"` then `pytest`.
 
-## Differences with the original notebook
-
-On the real dataset, this code finds the same slides, splits and patches as the notebook (for example
-4,577 patches from 545 slides). These bugs were fixed along the way:
-
-1. **Evaluation normalization.** Whole-slide validation and test images were normalized with
-   `std=mean`. Fixing it changes about a third of the test predictions of the ResNet50 checkpoint.
-2. **Test patches.** Test patches were located with the masks of the training slides.
-3. **Tissue threshold.** MIL required 40% of tissue per patch in training but 20% at test time.
-4. **Random evaluation.** MIL drew random patches at validation and test time, so predictions changed
-   between runs. Evaluation now uses evenly spaced patches.
-5. **Missing slides.** In the patch approach, slides without any patch were left out of the submission.
-   They now get the majority class, as MIL already did.
-
 ## Going further
 
 - K-fold cross-validation, to compare models with more than 60 validation slides.
@@ -145,4 +131,4 @@ On the real dataset, this code finds the same slides, splits and patches as the 
 
 ## Authors
 
-Samuel Honorat Beziat, Pierre Jean Champion and Baptiste Jean Montagnes.
+Samuel Beziat, Pierre Champion and Baptiste Montagnes.
