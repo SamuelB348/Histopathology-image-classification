@@ -1,0 +1,17 @@
+# Dataset (not redistributed) - only the hand-made exclusion lists are tracked
+data/*
+!data/README.md
+!data/train_shrek_images.csv
+!data/train_blob_images.csv
+
+# Training outputs
+outputs/
+*.pt
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
