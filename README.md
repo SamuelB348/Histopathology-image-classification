@@ -20,7 +20,7 @@ reorganized into this repository. Some methods, like self-supervised learning, w
 
 ## Approaches
 
-All models use a frozen pretrained backbone and only train a small classification head.
+For this project, we mainly used trasnfer learning approaches, where we use a frozen pretrained backbone and only train a small classification head.
 
 | | Input | Backbone | Prediction for a slide |
 |---|---|---|---|
