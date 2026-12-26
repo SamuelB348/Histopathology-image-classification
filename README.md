@@ -8,7 +8,7 @@ This was our second challenge for the *Artificial Neural Networks and Deep Learn
 Politecnico di Milano (December 2025). The code was first written as a single notebook, then
 reorganized into this repository.
 
-![Slide and mask before and after preprocessing](assets/preprocessing.png)
+![Slide and mask before and after preprocessing](images/preprocessing.png)
 
 ## The problem
 
@@ -34,7 +34,7 @@ the ROI masks and finds the tissue with an Otsu threshold instead.
 
 | Patches in the ROI | Patches on all the tissue (MIL) |
 |---|---|
-| ![ROI patches](assets/patches_roi.png) | ![Tissue patches](assets/patches_otsu.png) |
+| ![ROI patches](images/patches_roi.png) | ![Tissue patches](images/patches_otsu.png) |
 
 ## Results
 
@@ -61,7 +61,7 @@ slides. The notebook reported 0.429 and 0.351. The Kaggle scores were obtained b
 - **Overfitting comes quickly.** For MIL, the validation loss stops improving around epoch 20 while the
   training loss keeps falling.
 
-![Training curves of the MIL model](assets/mil_history.png)
+![Training curves of the MIL model](images/mil_history.png)
 
 **How to read these numbers.** They come from the original trainings, no model was trained again with
 this repository. The validation set has fewer than 60 slides, so one slide is worth almost 2 points and
