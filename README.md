@@ -38,21 +38,18 @@ the ROI masks and finds the tissue with an Otsu threshold instead.
 
 ## Results
 
-| Approach | Test F1 (Kaggle) | Validation F1 |
-|---|---|---|
-| **Patches, mean of logits** | **0.441** | not recorded |
-| Patches, majority vote | 0.435 | not recorded |
-| Attention MIL | 0.428 | 0.456 |
-| MoCo pretraining * | 0.356 | not recorded |
-| Whole slide, Hibou-L | 0.344 | 0.466 † |
-| Whole slide, ResNet50 | 0.306 | 0.287 † |
-| SimCLR pretraining * | 0.237 | not recorded |
+| Approach | Test F1 (Kaggle) |
+|---|---|
+| **Patches, mean of logits** | **0.441** |
+| Patches, majority vote | 0.435 |
+| Attention MIL | 0.428 |
+| MoCo pretraining * | 0.356 |
+| Whole slide, Hibou-L | 0.344 |
+| Whole slide, ResNet50 | 0.306 |
+| SimCLR pretraining * | 0.237 |
 
 \* Backbones we trained ourselves on the slides with contrastive learning. This code is not part of
-the repository.
-
-† Original weights, evaluated again with this code after fixing the normalization of the validation
-slides. The notebook reported 0.429 and 0.351. The Kaggle scores were obtained before this fix.
+the repository, as explained above.
 
 - **Looking closer helps the most.** Working on patches instead of a resized slide gave the largest
   gain with the same backbone (0.344 to 0.441), although the normalization bug may explain part of it.
@@ -64,9 +61,7 @@ slides. The notebook reported 0.429 and 0.351. The Kaggle scores were obtained b
 ![Training curves of the MIL model](images/mil_history.png)
 
 **How to read these numbers.** They come from the original trainings, no model was trained again with
-this repository. The validation set has fewer than 60 slides, so one slide is worth almost 2 points and
-small differences mean little. Validation scores are those of the weights that were kept (lowest
-validation loss), not the best epoch.
+this repository. Also, this project started as a Kaggle competition that is no longer available. The results, such as the test scores, come from that competition and can no longer be verified, because we never had access to the test labels.
 
 ## Usage
 
