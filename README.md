@@ -63,6 +63,8 @@ the repository, as explained above.
 **How to read these numbers.** They come from the original trainings, no model was trained again with
 this repository. Also, this project started as a Kaggle competition that is no longer available. The results, such as the test scores, come from that competition and can no longer be verified, because we never had access to the test labels.
 
+At first glance, these results seem low (F1 of 0.44 at best), but they are understandable given the very low resolution of the images. Such slides are traditionally processed at tens of thousands of pixels wide, which gives much more detail. Working with this limitation was the point of the challenge, and our results placed us in the top 10 out of 200 teams in the Kaggle challenge.
+
 ## Usage
 
 Python 3.10 or later is required, and a GPU is recommended for training.
