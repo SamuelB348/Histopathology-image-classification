@@ -97,8 +97,8 @@ python scripts/predict.py --config configs/patch_hibou.yaml \
 | [`patch_hibou.yaml`](configs/patch_hibou.yaml) | Patches and aggregation |
 | [`mil_h0mini.yaml`](configs/mil_h0mini.yaml) | Attention MIL |
 
-Some options are implemented but have no recorded result: the `phikon-v2` and `uni` backbones, MIL with
-`hibou-l`, Macenko stain normalization (`pip install -e ".[stain]"`), CLAHE and background removal.
+Some options are implemented but have no recorded result: the `phikon-v2` and `uni` backbones, and MIL
+with `hibou-l`.
 
 For a visual tour of the preprocessing, open
 [`notebooks/preprocessing_demo.ipynb`](notebooks/preprocessing_demo.ipynb).

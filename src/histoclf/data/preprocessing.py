@@ -9,7 +9,6 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
-import torch
 from PIL import Image
 from tqdm import tqdm
 
@@ -52,38 +51,6 @@ def otsu_tissue_mask(image: Image.Image) -> Image.Image:
     return Image.fromarray(mask)
 
 
-def apply_clahe(image: Image.Image) -> Image.Image:
-    """Enhance local contrast independently on each RGB channel."""
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    channels = [clahe.apply(channel) for channel in cv2.split(np.asarray(image))]
-    return Image.fromarray(cv2.merge(channels))
-
-
-def remove_background(slide: Slide, color: Sequence[int] = (0, 0, 0)) -> Slide:
-    """Fill everything outside the mask with a constant color."""
-    pixels = np.array(slide.image)
-    pixels[np.asarray(slide.mask) == 0] = color
-    return Slide(Image.fromarray(pixels), slide.mask)
-
-
-class MacenkoNormalizer:
-    """Macenko stain normalization towards a reference slide (needs the ``stain`` extra)."""
-
-    def __init__(self, target: Image.Image):
-        import torchstain
-
-        self._normalizer = torchstain.normalizers.MacenkoNormalizer(backend="torch")
-        self._normalizer.fit(self._to_tensor(target))
-
-    @staticmethod
-    def _to_tensor(image: Image.Image) -> torch.Tensor:
-        return torch.from_numpy(np.array(image)).permute(2, 0, 1).float()
-
-    def __call__(self, image: Image.Image) -> Image.Image:
-        normalized, _, _ = self._normalizer.normalize(I=self._to_tensor(image), stains=False)
-        return Image.fromarray(normalized.cpu().numpy().astype("uint8"))
-
-
 def read_slide(path: str | Path) -> Slide:
     """Read a slide and the ROI mask stored next to it."""
     path = Path(path)
@@ -92,21 +59,12 @@ def read_slide(path: str | Path) -> Slide:
     return Slide(image, mask)
 
 
-def preprocess_slide(
-    slide: Slide, config: PreprocessingConfig, macenko: MacenkoNormalizer | None = None
-) -> Slide:
-    """Apply the steps enabled in ``config`` to a single slide."""
+def preprocess_slide(slide: Slide, config: PreprocessingConfig) -> Slide:
+    """Pick the mask selected in ``config``, then crop the slide around it."""
     image, mask = slide
-    if macenko is not None:
-        image = macenko(image)
     if config.mask == "otsu":
         mask = otsu_tissue_mask(image)
-    slide = crop_to_mask(image, mask, config.divisible_by) if config.crop else Slide(image, mask)
-    if config.clahe:
-        slide = Slide(apply_clahe(slide.image), slide.mask)
-    if config.remove_background:
-        slide = remove_background(slide)
-    return slide
+    return crop_to_mask(image, mask, config.divisible_by) if config.crop else Slide(image, mask)
 
 
 def load_slides(
@@ -114,15 +72,9 @@ def load_slides(
 ) -> dict[str, Slide]:
     """Read and preprocess slides, keeping all of them in memory."""
     directory = Path(directory)
-    macenko = None
-    if config.macenko_target:
-        target = read_slide(config.macenko_target)
-        if config.crop:
-            target = crop_to_mask(*target, config.divisible_by)
-        macenko = MacenkoNormalizer(target.image)
 
     def load(filename: str) -> Slide:
-        return preprocess_slide(read_slide(directory / filename), config, macenko)
+        return preprocess_slide(read_slide(directory / filename), config)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         slides = list(tqdm(pool.map(load, filenames), total=len(filenames), desc="Loading slides"))

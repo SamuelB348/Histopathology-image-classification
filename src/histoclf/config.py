@@ -26,10 +26,6 @@ class PreprocessingConfig:
     crop: bool = True
     # The crop is grown until its sides are multiples of this (clipped at the image border).
     divisible_by: int = 1
-    # Path to a reference slide. Enables Macenko stain normalization when set.
-    macenko_target: str | None = None
-    clahe: bool = False
-    remove_background: bool = False
 
 
 @dataclass

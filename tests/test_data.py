@@ -7,7 +7,7 @@ from histoclf.config import PreprocessingConfig, TransformConfig
 from histoclf.data.catalog import load_training_slides, split_slides
 from histoclf.data.datasets import BagDataset, PatchDataset
 from histoclf.data.patches import Box, roi_clusters, sliding_window
-from histoclf.data.preprocessing import Slide, crop_to_mask, load_slides, preprocess_slide
+from histoclf.data.preprocessing import crop_to_mask, load_slides
 from histoclf.data.transforms import NORMALIZATION, build_transform
 
 
@@ -52,32 +52,18 @@ def test_roi_clusters_merges_close_regions():
     assert len(roi_clusters(mask, kernel_size=(40, 40))) == 2
 
 
-@pytest.mark.parametrize(
-    "options", [{"clahe": True}, {"remove_background": True}, {"mask": "otsu"}]
-)
-def test_optional_preprocessing_steps(data_dir, options):
-    config = PreprocessingConfig(**options)
+@pytest.mark.parametrize(("mask", "size"), [("roi", (180, 140)), ("otsu", (240, 200))])
+def test_slides_are_cropped_to_the_selected_mask(data_dir, mask, size):
+    """The synthetic ROI is smaller than the tissue block found by Otsu."""
+    config = PreprocessingConfig(mask=mask)
     slide = load_slides(data_dir / "train_data", ["img_0002.png"], config)["img_0002.png"]
-    assert slide.image.size == slide.mask.size
-    if config.mask == "otsu":
-        assert slide.image.size == (240, 200)  # The tissue block, not the ROI
+    assert slide.image.size == slide.mask.size == size
 
 
-def test_background_removal():
-    slide = Slide(Image.new("RGB", (10, 10), "white"), rectangle_mask((10, 10), (0, 0, 5, 10)))
-    config = PreprocessingConfig(crop=False, remove_background=True)
-    pixels = np.asarray(preprocess_slide(slide, config).image)
-    assert pixels[:, :5].min() == 255
-    assert pixels[:, 5:].max() == 0
-
-
-def test_macenko_normalization(data_dir):
-    pytest.importorskip("torchstain")
-    target = str(data_dir / "train_data" / "img_0002.png")
-    slides = load_slides(
-        data_dir / "train_data", ["img_0006.png"], PreprocessingConfig(macenko_target=target)
-    )
-    assert slides["img_0006.png"].image.size == (180, 140)
+def test_cropping_can_be_disabled(data_dir):
+    config = PreprocessingConfig(crop=False)
+    slide = load_slides(data_dir / "train_data", ["img_0002.png"], config)["img_0002.png"]
+    assert slide.image.size == (320, 256)
 
 
 def test_catalog_drops_excluded_slides_and_splits_without_overlap(data_dir):
