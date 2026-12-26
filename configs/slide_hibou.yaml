@@ -1,0 +1,16 @@
+# Same as slide_resnet50, with features from a histopathology foundation model.
+name: slide_hibou
+task: slide
+
+preprocessing:
+  mask: roi
+
+transform:
+  normalization: hibou
+
+model:
+  backbone: hibou-l
+
+train:
+  batch_size: 64
+  epochs: 50

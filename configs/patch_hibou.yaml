@@ -1,0 +1,22 @@
+# Best Kaggle score: classify patches taken in the ROI, then aggregate them per slide.
+name: patch_hibou
+task: patch
+
+preprocessing:
+  mask: roi
+  divisible_by: 224
+
+patches:
+  size: 224
+  overlap: 112
+  min_coverage: 0.05
+
+transform:
+  normalization: hibou
+
+model:
+  backbone: hibou-l
+
+train:
+  batch_size: 64
+  epochs: 200

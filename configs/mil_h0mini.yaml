@@ -1,0 +1,25 @@
+# Attention-based multiple instance learning on all the tissue (Otsu mask, ROI masks unused).
+name: mil_h0mini
+task: bag
+
+preprocessing:
+  mask: otsu
+  divisible_by: 128
+
+patches:
+  size: 128
+  overlap: 64
+  min_coverage: 0.4
+  max_per_bag: 50
+
+transform:
+  normalization: h0-mini
+  interpolation: bicubic
+
+model:
+  backbone: h0-mini
+  hidden_dim: 128
+
+train:
+  batch_size: 8
+  epochs: 200
